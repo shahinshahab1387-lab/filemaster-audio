@@ -57,9 +57,9 @@ const coreBase='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
 const ffBase='https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd';
 status.textContent='در حال دریافت موتور تبدیل (بار اول ممکن است کمی طول بکشد)...';
 const classWorkerURL=await toBlobURL(ffBase+'/814.ffmpeg.js','text/javascript','فایل کمکی FFmpeg');
-const coreURL=coreBase+'/ffmpeg-core.js';
-const wasmURL=coreBase+'/ffmpeg-core.wasm';
-status.textContent='در حال دریافت هسته و فایل WebAssembly از CDN...';
+const coreURL=await toBlobURL(coreBase+'/ffmpeg-core.js','text/javascript','هسته FFmpeg');
+const wasmURL=await toBlobURL(coreBase+'/ffmpeg-core.wasm','application/wasm','فایل WebAssembly');
+status.textContent='فایل‌های موتور دریافت شدند؛ در حال راه‌اندازی...';
 status.textContent='در حال راه‌اندازی موتور تبدیل...';
 await ffmpeg.load({classWorkerURL,coreURL,wasmURL});
 }

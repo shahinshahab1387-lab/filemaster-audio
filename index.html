@@ -53,7 +53,7 @@ if(!ffmpeg){
 if(!window.FFmpegWASM?.FFmpeg)throw new Error('کتابخانه FFmpeg بارگذاری نشد؛ صفحه را با اینترنت پایدار دوباره باز کن.');
 ffmpeg=new FFmpegWASM.FFmpeg();
 ffmpeg.on('log',({message})=>{console.log('[FFmpeg]',message);});ffmpeg.on('progress',({progress:p})=>{if(Number.isFinite(p))progress.style.width=Math.max(0,Math.min(99,Math.round(p*100)))+'%';});
-const coreBase='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
+const coreBase='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm';
 const ffBase='https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd';
 status.textContent='در حال دریافت موتور تبدیل (بار اول ممکن است کمی طول بکشد)...';
 const classWorkerURL=await toBlobURL(ffBase+'/814.ffmpeg.js','text/javascript','فایل کمکی FFmpeg');

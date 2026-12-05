@@ -40,8 +40,8 @@ status.textContent='در حال آماده‌سازی موتور تبدیل...';
 if(!ffmpeg){
 if(!window.FFmpegWASM?.FFmpeg)throw new Error('کتابخانه FFmpeg بارگذاری نشد؛ صفحه را با اینترنت پایدار دوباره باز کن.');
 ffmpeg=new FFmpegWASM.FFmpeg();
-ffmpeg.on('progress',({progress:p})=>{if(Number.isFinite(p))progress.style.width=Math.max(0,Math.min(99,Math.round(p*100)))+'%';});
-const coreBase='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
+ffmpeg.on('log',({message})=>{console.log('[FFmpeg]',message);});ffmpeg.on('progress',({progress:p})=>{if(Number.isFinite(p))progress.style.width=Math.max(0,Math.min(99,Math.round(p*100)))+'%';});
+const coreBase='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
 const ffBase='https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd';
 status.textContent='در حال دریافت موتور تبدیل (بار اول ممکن است کمی طول بکشد)...';
 const classWorkerURL=await toBlobURL(ffBase+'/814.ffmpeg.js','text/javascript');
@@ -60,7 +60,7 @@ const blob=new Blob([data],{type:'audio/mpeg'}),url=URL.createObjectURL(blob);
 download.href=url;download.download=safeName(selected.name)+'.mp3';download.style.display='block';
 progress.style.width='100%';status.textContent='تبدیل با موفقیت انجام شد. فایل آماده دانلود است.';
 await ffmpeg.deleteFile(inName);await ffmpeg.deleteFile('output.mp3');
-}catch(err){console.error(err);status.textContent='خطا در راه‌اندازی یا تبدیل: '+(err?.message||'خطای ناشناخته');if(ffmpeg&&!ffmpeg.loaded){ffmpeg.terminate();ffmpeg=null;}}
+}catch(err){console.error(err);status.textContent='خطا در راه‌اندازی یا تبدیل: '+(err?.message||String(err)||'خطای ناشناخته');if(ffmpeg&&!ffmpeg.loaded){ffmpeg.terminate();ffmpeg=null;}}
 finally{busy=false;convert.disabled=!selected;}
 });
 </script></body></html>

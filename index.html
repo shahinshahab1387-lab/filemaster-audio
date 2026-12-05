@@ -53,15 +53,13 @@ if(!ffmpeg){
 if(!window.FFmpegWASM?.FFmpeg)throw new Error('کتابخانه FFmpeg بارگذاری نشد؛ صفحه را با اینترنت پایدار دوباره باز کن.');
 ffmpeg=new FFmpegWASM.FFmpeg();
 ffmpeg.on('log',({message})=>{console.log('[FFmpeg]',message);});ffmpeg.on('progress',({progress:p})=>{if(Number.isFinite(p))progress.style.width=Math.max(0,Math.min(99,Math.round(p*100)))+'%';});
-const coreBase='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm';
+const coreBase='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
 const ffBase='https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd';
 status.textContent='در حال دریافت موتور تبدیل (بار اول ممکن است کمی طول بکشد)...';
-const classWorkerURL=await toBlobURL(ffBase+'/814.ffmpeg.js','text/javascript','فایل کمکی FFmpeg');
 const coreURL=await toBlobURL(coreBase+'/ffmpeg-core.js','text/javascript','هسته FFmpeg');
 const wasmURL=await toBlobURL(coreBase+'/ffmpeg-core.wasm','application/wasm','فایل WebAssembly');
 status.textContent='فایل‌های موتور دریافت شدند؛ در حال راه‌اندازی...';
-status.textContent='در حال راه‌اندازی موتور تبدیل...';
-await ffmpeg.load({classWorkerURL,coreURL,wasmURL});
+await ffmpeg.load({coreURL,wasmURL});
 }
 status.textContent='در حال خواندن ویدیو...';
 const ext=(selected.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'')||'mp4';

@@ -33,7 +33,19 @@ const $=id=>document.getElementById(id),input=$('video'),convert=$('convert'),st
 let ffmpeg=null,selected=null,busy=false;
 input.addEventListener('change',()=>{selected=input.files?.[0]||null;$('filename').textContent=selected?selected.name+' · '+(selected.size/1048576).toFixed(1)+' MB':'هنوز فایلی انتخاب نشده';convert.disabled=!selected||busy;download.style.display='none';status.textContent=selected?'آماده تبدیل.':'ابتدا یک ویدیو انتخاب کن.';});
 function safeName(name){return name.replace(/\\.[^.]+$/,'').replace(/[\\\\/:*?"<>|]/g,'_').slice(0,80)||'audio'}
-async function toBlobURL(url,mime){const response=await fetch(url);if(!response.ok)throw new Error('دریافت فایل موتور تبدیل ناموفق بود ('+response.status+')');return URL.createObjectURL(new Blob([await response.arrayBuffer()],{type:mime}));}
+async function toBlobURL(url,mime,label){
+ status.textContent='در حال دریافت '+label+'...';
+ const response=await fetch(url);
+ if(!response.ok)throw new Error('دریافت '+label+' ناموفق بود (HTTP '+response.status+')');
+ const total=Number(response.headers.get('content-length'))||0;
+ if(!response.body){const data=await response.arrayBuffer();return URL.createObjectURL(new Blob([data],{type:mime}));}
+ const reader=response.body.getReader(),chunks=[];let received=0;
+ while(true){const part=await reader.read();if(part.done)break;chunks.push(part.value);received+=part.value.length;
+  if(total){const pct=Math.min(99,Math.round(received/total*100));status.textContent='دریافت '+label+': '+pct+'٪';progress.style.width=pct+'%';}
+  else status.textContent='در حال دریافت '+label+' ('+(received/1048576).toFixed(1)+' مگابایت)...';
+ }
+ return URL.createObjectURL(new Blob(chunks,{type:mime}));
+}
 convert.addEventListener('click',async()=>{if(!selected||busy)return;busy=true;convert.disabled=true;download.style.display='none';bar.style.display='block';progress.style.width='0%';
 try{
 status.textContent='در حال آماده‌سازی موتور تبدیل...';
@@ -41,12 +53,13 @@ if(!ffmpeg){
 if(!window.FFmpegWASM?.FFmpeg)throw new Error('کتابخانه FFmpeg بارگذاری نشد؛ صفحه را با اینترنت پایدار دوباره باز کن.');
 ffmpeg=new FFmpegWASM.FFmpeg();
 ffmpeg.on('log',({message})=>{console.log('[FFmpeg]',message);});ffmpeg.on('progress',({progress:p})=>{if(Number.isFinite(p))progress.style.width=Math.max(0,Math.min(99,Math.round(p*100)))+'%';});
-const coreBase='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd';
+const coreBase='https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
 const ffBase='https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd';
 status.textContent='در حال دریافت موتور تبدیل (بار اول ممکن است کمی طول بکشد)...';
-const classWorkerURL=await toBlobURL(ffBase+'/814.ffmpeg.js','text/javascript');
-const coreURL=await toBlobURL(coreBase+'/ffmpeg-core.js','text/javascript');
-const wasmURL=await toBlobURL(coreBase+'/ffmpeg-core.wasm','application/wasm');
+const classWorkerURL=await toBlobURL(ffBase+'/814.ffmpeg.js','text/javascript','فایل کمکی FFmpeg');
+const coreURL=await toBlobURL(coreBase+'/ffmpeg-core.js','text/javascript','هسته FFmpeg');
+const wasmURL=await toBlobURL(coreBase+'/ffmpeg-core.wasm','application/wasm','فایل WebAssembly (حدود ۳۲ مگابایت)');
+status.textContent='در حال راه‌اندازی موتور تبدیل...';
 await ffmpeg.load({classWorkerURL,coreURL,wasmURL});
 }
 status.textContent='در حال خواندن ویدیو...';

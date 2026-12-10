@@ -66,7 +66,7 @@ status.textContent='در حال آماده‌سازی موتور تبدیل...';
 if(!ffmpeg){
 if(!window.FFmpegWASM?.FFmpeg)throw new Error('کتابخانه FFmpeg بارگذاری نشد؛ صفحه را با اینترنت پایدار دوباره باز کن.');
 ffmpeg=new FFmpegWASM.FFmpeg();
-ffmpeg.on('log',({message})=>{console.log('[FFmpeg]',message);});ffmpeg.on('progress',({progress:p})=>{if(Number.isFinite(p))progress.style.width=Math.max(0,Math.min(99,Math.round(p*100)))+'%';});
+ffmpeg.on('log',({message})=>{console.log('[FFmpeg]',message);});ffmpeg.on('progress',({progress:p})=>{if(Number.isFinite(p))activeProgress.style.width=Math.max(0,Math.min(99,Math.round(p*100)))+'%';});
 const coreBase=new URL('./vendor/ffmpeg/core',location.href).href;
 const classWorkerURL=new URL('./vendor/ffmpeg/814.ffmpeg.js',location.href).href;
 status.textContent='در حال دریافت موتور تبدیل (بار اول ممکن است کمی طول بکشد)...';
@@ -130,7 +130,8 @@ compressButton.addEventListener('click',async()=>{
   }
   args.push('-movflags','+faststart','-y',outName);
   compressStatus.textContent='در حال فشرده‌سازی ویدیو؛ صفحه رو نبند...';
-  await ffmpeg.exec(args);
+  const exitCode=await ffmpeg.exec(args);
+  if(exitCode!==0)throw new Error('کدک یا تنظیمات انتخاب‌شده پشتیبانی نشد (کد '+exitCode+').');
   const data=await ffmpeg.readFile(outName);
   const blob=new Blob([data],{type:'video/mp4'}),url=URL.createObjectURL(blob);
   compressDownload.href=url;compressDownload.download=safeName(selectedVideo.name)+'.mp4';compressDownload.style.display='block';

@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827">
-<title>FileMaster Audio | استخراج صدا از ویدیو</title>
+<title>FileMaster | ابزارهای ویدیو</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--muted:#9aabc2;--text:#f4f7fb;--accent:#70e1c1;--line:#26354b}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#203653,transparent 55%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;display:grid;place-items:center;padding:24px}
@@ -18,7 +18,7 @@ label{display:block;font-size:13px;margin:16px 0 8px;color:#dce7f4}select{width:
 button:disabled{opacity:.55;cursor:wait}.foot{text-align:center;color:#72849c;font-size:11px;margin-top:18px}
 </style></head>
 <body><main>
-<header class="brand"><div class="logo">♫</div><div><b>FileMaster Audio</b><small>استخراج صدا، ساده و خصوصی</small></div></header>
+<header class="brand"><div class="logo">F</div><div><b>FileMaster</b><small>ابزارهای ویدیو، ساده و خصوصی</small></div></header>
 <section class="card">
 <h1>ویدیو رو به MP3 تبدیل کن</h1><p>ویدیو رو انتخاب کن، کیفیت صدا رو مشخص کن و فایل MP3 رو مستقیم روی دستگاهت دریافت کن.</p>
 <div class="drop"><div style="font-size:30px">🎬</div><strong>ویدیوت رو اینجا انتخاب کن</strong><span>فایل فقط در مرورگر خودت پردازش می‌شه.</span><br>
@@ -26,23 +26,37 @@ button:disabled{opacity:.55;cursor:wait}.foot{text-align:center;color:#72849c;fo
 <label for="quality">کیفیت فایل صوتی</label><select id="quality"><option value="128k">128 kbps ـ حجم کمتر</option><option value="192k" selected>192 kbps ـ کیفیت متعادل</option><option value="320k">320 kbps ـ کیفیت بالاتر</option></select>
 <button class="pick" id="convert" style="width:100%;margin-top:18px" disabled>تبدیل به MP3</button><div class="status" id="status" aria-live="polite">ابتدا یک ویدیو انتخاب کن.</div><div class="bar" id="bar"><i id="progress"></i></div><a class="download" id="download">دانلود فایل MP3</a>
 <div class="privacy"><b>حریم خصوصی:</b> فایل ویدیویی به سایت، سرور یا تلگرام آپلود نمی‌شه؛ تبدیل داخل مرورگر و روی دستگاه خودت انجام می‌شه. برای ویدیوهای خیلی حجیم، حافظه و قدرت گوشی ممکنه محدودیت ایجاد کنه. بار اول فایل‌های فنی FFmpeg از اینترنت دریافت می‌شن.</div>
-</section><div class="foot">FileMaster Audio · پردازش محلی در مرورگر</div></main>
+</section>
+<section class="card" style="margin-top:18px">
+<h1>ویدیو رو کم‌حجم کن</h1>
+<p>ویدیو رو از حافظه گوشی انتخاب کن و نسخه کم‌حجم‌تر MP4 رو مستقیم روی دستگاهت بگیر. هیچ ویدیویی به سرور آپلود نمی‌شه.</p>
+<div class="drop"><div style="font-size:30px">🗜️</div><strong>ویدیوی موردنظرت رو انتخاب کن</strong><span>پردازش روی گوشی یا کامپیوتر خودت انجام می‌شه.</span><br>
+<label class="pick" for="compressVideo">انتخاب ویدیو</label><input id="compressVideo" type="file" accept="video/*,.mkv,.mov,.avi,.webm,.mp4"><div class="file" id="compressFilename">هنوز فایلی انتخاب نشده</div></div>
+<label for="compressQuality">میزان فشرده‌سازی</label>
+<select id="compressQuality"><option value="24">کیفیت بالاتر ـ کاهش حجم کمتر</option><option value="28" selected>متعادل ـ پیشنهاد FileMaster</option><option value="32">حجم کمتر ـ افت کیفیت بیشتر</option></select>
+<label for="compressSize">حداکثر وضوح تصویر</label>
+<select id="compressSize"><option value="original">بدون تغییر وضوح</option><option value="1080">حداکثر 1080p</option><option value="720" selected>حداکثر 720p ـ مناسب اشتراک‌گذاری</option><option value="480">حداکثر 480p ـ حجم کمتر</option></select>
+<button class="pick" id="compressVideoBtn" style="width:100%;margin-top:18px" disabled>شروع فشرده‌سازی</button>
+<div class="status" id="compressStatus" aria-live="polite">ابتدا یک ویدیو انتخاب کن.</div><div class="bar" id="compressBar"><i id="compressProgress"></i></div><a class="download" id="compressDownload">دانلود ویدیوی کم‌حجم‌شده</a>
+<div class="privacy"><b>نکته مهم:</b> پردازش ویدیو سنگین‌تر از استخراج صداست و ممکنه روی گوشی‌های ضعیف یا ویدیوهای طولانی زمان‌بر باشه یا حافظه زیادی مصرف کنه. هنگام پردازش صفحه رو نبند. موتور فنی FFmpeg فقط بار اول از اینترنت دریافت می‌شه؛ خود ویدیو هیچ‌وقت آپلود نمی‌شه.</div>
+</section>
+<div class="foot">FileMaster · پردازش محلی در مرورگر</div></main>
 <script src="./vendor/ffmpeg/ffmpeg.js"></script>
 <script>
 const $=id=>document.getElementById(id),input=$('video'),convert=$('convert'),status=$('status'),bar=$('bar'),progress=$('progress'),download=$('download');
-let ffmpeg=null,selected=null,busy=false;
+let ffmpeg=null,selected=null,busy=false,activeProgress=progress;
 input.addEventListener('change',()=>{selected=input.files?.[0]||null;$('filename').textContent=selected?selected.name+' · '+(selected.size/1048576).toFixed(1)+' MB':'هنوز فایلی انتخاب نشده';convert.disabled=!selected||busy;download.style.display='none';status.textContent=selected?'آماده تبدیل.':'ابتدا یک ویدیو انتخاب کن.';});
 function safeName(name){return name.replace(/\\.[^.]+$/,'').replace(/[\\\\/:*?"<>|]/g,'_').slice(0,80)||'audio'}
-async function toBlobURL(url,mime,label){
- status.textContent='در حال دریافت '+label+'...';
+async function toBlobURL(url,mime,label,statusNode=status,progressNode=progress){
+ statusNode.textContent='در حال دریافت '+label+'...';
  const response=await fetch(url);
  if(!response.ok)throw new Error('دریافت '+label+' ناموفق بود (HTTP '+response.status+')');
  const total=Number(response.headers.get('content-length'))||0;
  if(!response.body){const data=await response.arrayBuffer();return URL.createObjectURL(new Blob([data],{type:mime}));}
  const reader=response.body.getReader(),chunks=[];let received=0;
  while(true){const part=await reader.read();if(part.done)break;chunks.push(part.value);received+=part.value.length;
-  if(total){const pct=Math.min(99,Math.round(received/total*100));status.textContent='دریافت '+label+': '+pct+'٪';progress.style.width=pct+'%';}
-  else status.textContent='در حال دریافت '+label+' ('+(received/1048576).toFixed(1)+' مگابایت)...';
+  if(total){const pct=Math.min(99,Math.round(received/total*100));statusNode.textContent='دریافت '+label+': '+pct+'٪';progressNode.style.width=pct+'%';}
+  else statusNode.textContent='در حال دریافت '+label+' ('+(received/1048576).toFixed(1)+' مگابایت)...';
  }
  return URL.createObjectURL(new Blob(chunks,{type:mime}));
 }
@@ -74,5 +88,65 @@ progress.style.width='100%';status.textContent='تبدیل با موفقیت ا�
 await ffmpeg.deleteFile(inName);await ffmpeg.deleteFile('output.mp3');
 }catch(err){console.error(err);status.textContent='خطا در راه‌اندازی یا تبدیل: '+(err?.message||String(err)||'خطای ناشناخته');if(ffmpeg&&!ffmpeg.loaded){ffmpeg.terminate();ffmpeg=null;}}
 finally{busy=false;convert.disabled=!selected;}
+});
+const compressInput=$('compressVideo'),compressButton=$('compressVideoBtn'),compressStatus=$('compressStatus'),compressBar=$('compressBar'),compressProgress=$('compressProgress'),compressDownload=$('compressDownload');
+let selectedVideo=null,compressing=false;
+async function ensureCompressionEngine(){
+ if(ffmpeg?.loaded)return;
+ if(!window.FFmpegWASM?.FFmpeg)throw new Error('کتابخانه FFmpeg بارگذاری نشد؛ صفحه را با اینترنت پایدار دوباره باز کن.');
+ ffmpeg=new FFmpegWASM.FFmpeg();
+ ffmpeg.on('log',({message})=>{console.log('[FFmpeg]',message);});
+ ffmpeg.on('progress',({progress:p})=>{if(Number.isFinite(p))activeProgress.style.width=Math.max(0,Math.min(99,Math.round(p*100)))+'%';});
+ const coreBase=new URL('./vendor/ffmpeg/core',location.href).href;
+ const classWorkerURL=new URL('./vendor/ffmpeg/814.ffmpeg.js',location.href).href;
+ compressStatus.textContent='در حال دریافت موتور تبدیل (بار اول ممکنه ۳۲ مگابایت دانلود بشه)...';
+ const coreURL=await toBlobURL(coreBase+'/ffmpeg-core.js','text/javascript','هسته FFmpeg',compressStatus,compressProgress);
+ const wasmURL=await toBlobURL(coreBase+'/ffmpeg-core.wasm','application/wasm','فایل WebAssembly',compressStatus,compressProgress);
+ await ffmpeg.load({classWorkerURL,coreURL,wasmURL});
+}
+compressInput.addEventListener('change',()=>{
+ selectedVideo=compressInput.files?.[0]||null;
+ $('compressFilename').textContent=selectedVideo?selectedVideo.name+' · '+(selectedVideo.size/1048576).toFixed(1)+' MB':'هنوز فایلی انتخاب نشده';
+ compressButton.disabled=!selectedVideo||compressing;
+ compressDownload.style.display='none';
+ compressStatus.textContent=selectedVideo?'آماده فشرده‌سازی.':'ابتدا یک ویدیو انتخاب کن.';
+ if(selectedVideo&&selectedVideo.size>180*1048576)compressStatus.textContent+=' هشدار: این فایل بزرگه و ممکنه روی گوشی حافظه زیادی مصرف کنه.';
+});
+compressButton.addEventListener('click',async()=>{
+ if(!selectedVideo||compressing)return;
+ compressing=true;compressButton.disabled=true;compressDownload.style.display='none';compressBar.style.display='block';compressProgress.style.width='0%';activeProgress=compressProgress;
+ let inName=null,outName='compressed.mp4';
+ try{
+  await ensureCompressionEngine();
+  compressStatus.textContent='در حال آماده‌سازی فایل ویدیو...';
+  const ext=(selectedVideo.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'')||'mp4';
+  inName='video_input.'+ext;
+  await ffmpeg.writeFile(inName,new Uint8Array(await selectedVideo.arrayBuffer()));
+  const crf=$('compressQuality').value,res=$('compressSize').value;
+  const args=['-i',inName,'-map','0:v:0','-map','0:a?','-c:v','libx264','-preset','veryfast','-crf',crf,'-pix_fmt','yuv420p','-c:a','aac','-b:a','96k'];
+  if(res!=='original'){
+   const maxWidth={1080:1920,720:1280,480:854}[res];
+   args.push('-vf',"scale='min("+maxWidth+",iw)':-2");
+  }
+  args.push('-movflags','+faststart','-y',outName);
+  compressStatus.textContent='در حال فشرده‌سازی ویدیو؛ صفحه رو نبند...';
+  await ffmpeg.exec(args);
+  const data=await ffmpeg.readFile(outName);
+  const blob=new Blob([data],{type:'video/mp4'}),url=URL.createObjectURL(blob);
+  compressDownload.href=url;compressDownload.download=safeName(selectedVideo.name)+'.mp4';compressDownload.style.display='block';
+  const before=selectedVideo.size,after=data.length,change=Math.round((1-after/before)*100);
+  compressProgress.style.width='100%';
+  compressStatus.textContent=after<before
+   ? 'تمام شد. حجم از '+(before/1048576).toFixed(1)+' به '+(after/1048576).toFixed(1)+' مگابایت رسید؛ '+change+'٪ کاهش حجم.'
+   : 'تبدیل انجام شد، اما حجم خروجی کمتر نشد ('+(after/1048576).toFixed(1)+' مگابایت). کیفیت بالاتر یا وضوح اصلی ممکنه حجم رو زیاد کنه.';
+ }catch(err){
+  console.error(err);
+  compressStatus.textContent='فشرده‌سازی ناموفق بود: '+(err?.message||String(err)||'خطای ناشناخته')+'. اگر گوشی کمبود حافظه داشت، ویدیو کوتاه‌تر یا وضوح پایین‌تر رو امتحان کن.';
+ }finally{
+  if(inName){try{await ffmpeg.deleteFile(inName);}catch{}}
+  try{await ffmpeg.deleteFile(outName);}catch{}
+  compressing=false;compressButton.disabled=!selectedVideo;
+  activeProgress=progress;
+ }
 });
 </script></body></html>

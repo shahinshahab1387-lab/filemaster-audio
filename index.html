@@ -9,7 +9,7 @@
 main{width:min(100%,560px)}.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#70e1c1,#4b8ef7);display:grid;place-items:center;color:#071321;font-size:23px}
 .brand small{display:block;color:var(--muted);margin-top:4px}.card{background:linear-gradient(180deg,#172438,#111b2b);border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:0 24px 70px #0005}
 h1{font-size:23px;margin:0 0 10px}p{color:var(--muted);line-height:1.9;margin:0 0 20px;font-size:14px}.drop{border:1.5px dashed #49627e;border-radius:18px;padding:24px 16px;text-align:center;background:#0d1726;margin:18px 0}
-.drop strong{display:block;margin:10px 0 6px}.drop span{font-size:12px;color:var(--muted)}input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none;clip:rect(0,0,0,0)}
+.drop strong{display:block;margin:10px 0 6px}.drop span{font-size:12px;color:var(--muted)}input[type=file]{display:block;width:100%;max-width:100%;height:auto;position:static;opacity:1;overflow:visible;pointer-events:auto;clip:auto;color:var(--text);font:inherit;margin-top:14px}input[type=file]::file-selector-button{border:0;border-radius:13px;padding:14px 18px;font:inherit;font-weight:bold;cursor:pointer;background:var(--accent);color:#082019;margin-inline-end:10px}
 .pick,.download{border:0;border-radius:13px;padding:14px 18px;font:inherit;font-weight:bold;cursor:pointer;background:var(--accent);color:#082019;display:inline-block}.pick{margin-top:14px}
 label{display:block;font-size:13px;margin:16px 0 8px;color:#dce7f4}select{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0d1726;color:var(--text);font:inherit}
 .file{font-size:13px;color:#d7e5f5;overflow-wrap:anywhere;margin-top:12px}.status{margin-top:18px;font-size:13px;color:var(--muted);line-height:1.8;min-height:24px}
@@ -22,7 +22,7 @@ button:disabled{opacity:.55;cursor:wait}.foot{text-align:center;color:#72849c;fo
 <section class="card">
 <h1>ویدیو رو به MP3 تبدیل کن</h1><p>ویدیو رو انتخاب کن، کیفیت صدا رو مشخص کن و فایل MP3 رو مستقیم روی دستگاهت دریافت کن.</p>
 <div class="drop"><div style="font-size:30px">🎬</div><strong>ویدیوت رو اینجا انتخاب کن</strong><span>فایل فقط در مرورگر خودت پردازش می‌شه.</span><br>
-<button class="pick" type="button" id="pickVideo">انتخاب ویدیو</button><input id="video" type="file" accept="video/*,.mkv,.mov,.avi,.webm,.mp4"><div class="file" id="filename">هنوز فایلی انتخاب نشده</div></div>
+<input class="file-picker" id="video" type="file" accept="video/*,.mkv,.mov,.avi,.webm,.mp4"><div class="file" id="filename">هنوز فایلی انتخاب نشده</div></div>
 <label for="quality">کیفیت فایل صوتی</label><select id="quality"><option value="128k">128 kbps ـ حجم کمتر</option><option value="192k" selected>192 kbps ـ کیفیت متعادل</option><option value="320k">320 kbps ـ کیفیت بالاتر</option></select>
 <button class="pick" id="convert" style="width:100%;margin-top:18px" disabled>تبدیل به MP3</button><div class="status" id="status" aria-live="polite">ابتدا یک ویدیو انتخاب کن.</div><div class="bar" id="bar"><i id="progress"></i></div><a class="download" id="download">دانلود فایل MP3</a>
 <div class="privacy"><b>حریم خصوصی:</b> فایل ویدیویی به سایت، سرور یا تلگرام آپلود نمی‌شه؛ تبدیل داخل مرورگر و روی دستگاه خودت انجام می‌شه. برای ویدیوهای خیلی حجیم، حافظه و قدرت گوشی ممکنه محدودیت ایجاد کنه. بار اول فایل‌های فنی FFmpeg از اینترنت دریافت می‌شن.</div>
@@ -31,7 +31,7 @@ button:disabled{opacity:.55;cursor:wait}.foot{text-align:center;color:#72849c;fo
 <h1>ویدیو رو کم‌حجم کن</h1>
 <p>ویدیو رو از حافظه گوشی انتخاب کن و نسخه کم‌حجم‌تر MP4 رو مستقیم روی دستگاهت بگیر. هیچ ویدیویی به سرور آپلود نمی‌شه.</p>
 <div class="drop"><div style="font-size:30px">🗜️</div><strong>ویدیوی موردنظرت رو انتخاب کن</strong><span>پردازش روی گوشی یا کامپیوتر خودت انجام می‌شه.</span><br>
-<button class="pick" type="button" id="pickCompressVideo">انتخاب ویدیو</button><input id="compressVideo" type="file" accept="video/*,.mkv,.mov,.avi,.webm,.mp4"><div class="file" id="compressFilename">هنوز فایلی انتخاب نشده</div></div>
+<input class="file-picker" id="compressVideo" type="file" accept="video/*,.mkv,.mov,.avi,.webm,.mp4"><div class="file" id="compressFilename">هنوز فایلی انتخاب نشده</div></div>
 <label for="compressQuality">میزان فشرده‌سازی</label>
 <select id="compressQuality"><option value="24">کیفیت بالاتر ـ کاهش حجم کمتر</option><option value="28" selected>متعادل ـ پیشنهاد FileMaster</option><option value="32">حجم کمتر ـ افت کیفیت بیشتر</option></select>
 <label for="compressSize">حداکثر وضوح تصویر</label>
@@ -45,7 +45,7 @@ button:disabled{opacity:.55;cursor:wait}.foot{text-align:center;color:#72849c;fo
 <h1>✨ افزایش وضوح و شفافیت ویدیو</h1>
 <p>کاهش نویز و شارپ‌سازی واقعی تصویر، بدون بزرگ‌کردن مصنوعی رزولوشن. ویدیو روی همین دستگاه پردازش می‌شه و جایی آپلود نمی‌شه.</p>
 <div class="drop"><div style="font-size:30px">🎞️</div><strong>ویدیویی که می‌خوای واضح‌تر بشه انتخاب کن</strong><span>فایل فقط در مرورگر خودت پردازش می‌شه.</span><br>
-<button class="pick" type="button" id="pickEnhanceVideo">انتخاب ویدیو</button><input id="enhanceVideo" type="file" accept="video/*,.mkv,.mov,.avi,.webm,.mp4"><div class="file" id="enhanceFilename">هنوز فایلی انتخاب نشده</div></div>
+<input class="file-picker" id="enhanceVideo" type="file" accept="video/*,.mkv,.mov,.avi,.webm,.mp4"><div class="file" id="enhanceFilename">هنوز فایلی انتخاب نشده</div></div>
 <label for="enhanceLevel">شدت بهبود تصویر</label>
 <select id="enhanceLevel">
 <option value="mild">ملایم ـ حفظ بافت طبیعی</option>
@@ -67,7 +67,6 @@ button:disabled{opacity:.55;cursor:wait}.foot{text-align:center;color:#72849c;fo
 <script>
 const $=id=>document.getElementById(id),input=$('video'),convert=$('convert'),status=$('status'),bar=$('bar'),progress=$('progress'),download=$('download');
 let ffmpeg=null,selected=null,busy=false,activeProgress=progress;
-$('pickVideo').addEventListener('click',()=>input.click());
 input.addEventListener('change',()=>{selected=input.files?.[0]||null;$('filename').textContent=selected?selected.name+' · '+(selected.size/1048576).toFixed(1)+' MB':'هنوز فایلی انتخاب نشده';convert.disabled=!selected||busy;download.style.display='none';status.textContent=selected?'آماده تبدیل.':'ابتدا یک ویدیو انتخاب کن.';});
 function safeName(name){return name.replace(/\\.[^.]+$/,'').replace(/[\\\\/:*?"<>|]/g,'_').slice(0,80)||'audio'}
 async function toBlobURL(url,mime,label,statusNode=status,progressNode=progress){
@@ -114,7 +113,6 @@ finally{busy=false;convert.disabled=!selected;}
 });
 const compressInput=$('compressVideo'),compressButton=$('compressVideoBtn'),compressStatus=$('compressStatus'),compressBar=$('compressBar'),compressProgress=$('compressProgress'),compressDownload=$('compressDownload');
 let selectedVideo=null,compressing=false;
-$('pickCompressVideo').addEventListener('click',()=>compressInput.click());
 async function ensureCompressionEngine(){
  if(ffmpeg?.loaded)return;
  if(!window.FFmpegWASM?.FFmpeg)throw new Error('کتابخانه FFmpeg بارگذاری نشد؛ صفحه را با اینترنت پایدار دوباره باز کن.');
@@ -177,7 +175,6 @@ compressButton.addEventListener('click',async()=>{
 
 const enhanceInput=$('enhanceVideo'),enhanceBtn=$('enhanceBtn'),enhanceStatus=$('enhanceStatus'),enhanceBar=$('enhanceBar'),enhanceProgress=$('enhanceProgress'),enhanceDownload=$('enhanceDownload');
 let selectedEnhance=null,enhancing=false;
-$('pickEnhanceVideo').addEventListener('click',()=>enhanceInput.click());
 enhanceInput.addEventListener('change',()=>{
  selectedEnhance=enhanceInput.files?.[0]||null;
  $('enhanceFilename').textContent=selectedEnhance?selectedEnhance.name+' · '+(selectedEnhance.size/1048576).toFixed(1)+' MB':'هنوز فایلی انتخاب نشده';

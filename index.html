@@ -40,6 +40,28 @@ button:disabled{opacity:.55;cursor:wait}.foot{text-align:center;color:#72849c;fo
 <div class="status" id="compressStatus" aria-live="polite">ابتدا یک ویدیو انتخاب کن.</div><div class="bar" id="compressBar"><i id="compressProgress"></i></div><a class="download" id="compressDownload">دانلود ویدیوی کم‌حجم‌شده</a>
 <div class="privacy"><b>نکته مهم:</b> پردازش ویدیو سنگین‌تر از استخراج صداست و ممکنه روی گوشی‌های ضعیف یا ویدیوهای طولانی زمان‌بر باشه یا حافظه زیادی مصرف کنه. هنگام پردازش صفحه رو نبند. موتور فنی FFmpeg فقط بار اول از اینترنت دریافت می‌شه؛ خود ویدیو هیچ‌وقت آپلود نمی‌شه.</div>
 </section>
+
+<section class="card" style="margin-top:18px">
+<h1>✨ افزایش وضوح و شفافیت ویدیو</h1>
+<p>کاهش نویز و شارپ‌سازی تصویر برای واضح‌تر دیده‌شدن ویدیو. پردازش روی دستگاه خودت انجام می‌شه و فایل جایی آپلود نمی‌شه.</p>
+<div class="drop"><div style="font-size:30px">🎞️</div><strong>ویدیویی که می‌خوای واضح‌تر بشه انتخاب کن</strong><span>فایل فقط در مرورگر خودت پردازش می‌شه.</span><br>
+<label class="pick" for="enhanceVideo">انتخاب ویدیو</label><input id="enhanceVideo" type="file" accept="video/*,.mkv,.mov,.avi,.webm,.mp4"><div class="file" id="enhanceFilename">هنوز فایلی انتخاب نشده</div></div>
+<label for="enhanceLevel">شدت بهبود تصویر</label>
+<select id="enhanceLevel">
+<option value="mild">ملایم ـ حفظ بافت طبیعی</option>
+<option value="medium" selected>متعادل ـ پیشنهاد FileMaster</option>
+<option value="strong">قوی ـ کاهش نویز و شارپ‌سازی بیشتر</option>
+</select>
+<label for="enhanceQuality">کیفیت و حجم خروجی</label>
+<select id="enhanceQuality">
+<option value="18">کیفیت خیلی بالا ـ احتمال حجم بیشتر</option>
+<option value="20" selected>کیفیت بالا ـ حجم متعادل</option>
+<option value="23">حجم کمتر ـ افت کیفیت احتمالی</option>
+</select>
+<button class="pick" id="enhanceBtn" style="width:100%;margin-top:18px" disabled>شروع افزایش وضوح</button>
+<div class="status" id="enhanceStatus" aria-live="polite">ابتدا یک ویدیو انتخاب کن.</div><div class="bar" id="enhanceBar"><i id="enhanceProgress"></i></div><a class="download" id="enhanceDownload">دانلود ویدیوی بهبودیافته</a>
+<div class="privacy"><b>شفاف‌سازی:</b> این ابزار با کاهش نویز و شارپ‌سازی، وضوح ظاهری تصویر را بهتر می‌کند؛ جزئیات ازدست‌رفته را مثل هوش مصنوعی بازسازی نمی‌کند و رزولوشن را بی‌دلیل بالا نمی‌برد. حجم خروجی ممکن است کمتر یا بیشتر شود؛ نتیجه با فایل اصلی مقایسه می‌شود.</div>
+</section>
 <div class="foot">FileMaster · پردازش محلی در مرورگر</div></main>
 <script src="./vendor/ffmpeg/ffmpeg.js"></script>
 <script>
@@ -148,6 +170,51 @@ compressButton.addEventListener('click',async()=>{
   try{await ffmpeg.deleteFile(outName);}catch{}
   compressing=false;compressButton.disabled=!selectedVideo;
   activeProgress=progress;
+ }
+});
+
+const enhanceInput=$('enhanceVideo'),enhanceBtn=$('enhanceBtn'),enhanceStatus=$('enhanceStatus'),enhanceBar=$('enhanceBar'),enhanceProgress=$('enhanceProgress'),enhanceDownload=$('enhanceDownload');
+let selectedEnhance=null,enhancing=false;
+enhanceInput.addEventListener('change',()=>{
+ selectedEnhance=enhanceInput.files?.[0]||null;
+ $('enhanceFilename').textContent=selectedEnhance?selectedEnhance.name+' · '+(selectedEnhance.size/1048576).toFixed(1)+' MB':'هنوز فایلی انتخاب نشده';
+ enhanceBtn.disabled=!selectedEnhance||enhancing||busy||compressing;
+ enhanceDownload.style.display='none';
+ enhanceStatus.textContent=selectedEnhance?'آماده بهبود وضوح.':'ابتدا یک ویدیو انتخاب کن.';
+ if(selectedEnhance&&selectedEnhance.size>180*1048576)enhanceStatus.textContent+=' هشدار: فایل بزرگه و ممکنه حافظه زیادی مصرف کنه.';
+});
+enhanceBtn.addEventListener('click',async()=>{
+ if(!selectedEnhance||enhancing||busy||compressing)return;
+ enhancing=true;enhanceBtn.disabled=true;enhanceDownload.style.display='none';enhanceBar.style.display='block';enhanceProgress.style.width='0%';activeProgress=enhanceProgress;
+ let inName=null,outName='enhanced.mp4';
+ try{
+  await ensureCompressionEngine();
+  enhanceStatus.textContent='در حال آماده‌سازی ویدیو...';
+  const ext=(selectedEnhance.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'')||'mp4';
+  inName='enhance_input.'+ext;
+  await ffmpeg.writeFile(inName,new Uint8Array(await selectedEnhance.arrayBuffer()));
+  const level=$('enhanceLevel').value,crf=$('enhanceQuality').value;
+  const filters={
+   mild:'hqdn3d=1.0:1.0:4:4,unsharp=5:5:0.45:3:3:0.2',
+   medium:'hqdn3d=1.5:1.5:6:6,unsharp=5:5:0.7:3:3:0.3',
+   strong:'hqdn3d=2.2:2.2:8:8,unsharp=7:7:0.9:5:5:0.4'
+  };
+  enhanceStatus.textContent='در حال کاهش نویز و شارپ‌سازی تصویر؛ صفحه رو نبند...';
+  const exitCode=await ffmpeg.exec(['-i',inName,'-map','0:v:0','-map','0:a?','-vf',filters[level],'-c:v','libx264','-preset','veryfast','-crf',crf,'-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','-y',outName]);
+  if(exitCode!==0)throw new Error('پردازش ویدیو با خطا متوقف شد (کد '+exitCode+').');
+  const data=await ffmpeg.readFile(outName);
+  const blob=new Blob([data],{type:'video/mp4'}),url=URL.createObjectURL(blob);
+  enhanceDownload.href=url;enhanceDownload.download=safeName(selectedEnhance.name)+'_enhanced.mp4';enhanceDownload.style.display='block';
+  const before=selectedEnhance.size,after=data.length,diff=Math.round((after/before-1)*100);
+  enhanceProgress.style.width='100%';
+  enhanceStatus.textContent='بهبود تصویر انجام شد. حجم اصلی: '+(before/1048576).toFixed(1)+' MB؛ خروجی: '+(after/1048576).toFixed(1)+' MB. '+(after>before?'حجم خروجی '+diff+'٪ بیشتر شده؛ اگر مناسب نیست کیفیت خروجی را روی 23 بگذار.':'حجم خروجی '+Math.abs(diff)+'٪ کمتر شده.');
+ }catch(err){
+  console.error(err);
+  enhanceStatus.textContent='افزایش وضوح ناموفق بود: '+(err?.message||String(err)||'خطای ناشناخته')+'. فضای خالی دستگاه و پشتیبانی مرورگر را بررسی کن.';
+ }finally{
+  if(inName){try{await ffmpeg.deleteFile(inName);}catch{}}
+  try{await ffmpeg.deleteFile(outName);}catch{}
+  enhancing=false;enhanceBtn.disabled=!selectedEnhance;activeProgress=progress;
  }
 });
 </script></body></html>

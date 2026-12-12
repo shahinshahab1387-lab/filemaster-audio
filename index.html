@@ -9,7 +9,7 @@
 main{width:min(100%,560px)}.brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}.logo{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#70e1c1,#4b8ef7);display:grid;place-items:center;color:#071321;font-size:23px}
 .brand small{display:block;color:var(--muted);margin-top:4px}.card{background:linear-gradient(180deg,#172438,#111b2b);border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:0 24px 70px #0005}
 h1{font-size:23px;margin:0 0 10px}p{color:var(--muted);line-height:1.9;margin:0 0 20px;font-size:14px}.drop{border:1.5px dashed #49627e;border-radius:18px;padding:24px 16px;text-align:center;background:#0d1726;margin:18px 0}
-.drop strong{display:block;margin:10px 0 6px}.drop span{font-size:12px;color:var(--muted)}input[type=file]{display:block;width:100%;max-width:100%;height:auto;position:static;opacity:1;overflow:visible;pointer-events:auto;clip:auto;color:var(--text);font:inherit;margin-top:14px}input[type=file]::file-selector-button{border:0;border-radius:13px;padding:14px 18px;font:inherit;font-weight:bold;cursor:pointer;background:var(--accent);color:#082019;margin-inline-end:10px}
+.drop strong{display:block;margin:10px 0 6px}.drop span{font-size:12px;color:var(--muted)}input[type=file]{display:none}
 .pick,.download{border:0;border-radius:13px;padding:14px 18px;font:inherit;font-weight:bold;cursor:pointer;background:var(--accent);color:#082019;display:inline-block}.pick{margin-top:14px}
 label{display:block;font-size:13px;margin:16px 0 8px;color:#dce7f4}select{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0d1726;color:var(--text);font:inherit}
 .file{font-size:13px;color:#d7e5f5;overflow-wrap:anywhere;margin-top:12px}.status{margin-top:18px;font-size:13px;color:var(--muted);line-height:1.8;min-height:24px}
@@ -22,7 +22,7 @@ button:disabled{opacity:.55;cursor:wait}.foot{text-align:center;color:#72849c;fo
 <section class="card">
 <h1>ویدیو رو به MP3 تبدیل کن</h1><p>ویدیو رو انتخاب کن، کیفیت صدا رو مشخص کن و فایل MP3 رو مستقیم روی دستگاهت دریافت کن.</p>
 <div class="drop"><div style="font-size:30px">🎬</div><strong>ویدیوت رو اینجا انتخاب کن</strong><span>فایل فقط در مرورگر خودت پردازش می‌شه.</span><br>
-<input class="file-picker" id="video" type="file" accept="video/*,.mkv,.mov,.avi,.webm,.mp4"><div class="file" id="filename">هنوز فایلی انتخاب نشده</div></div>
+<label class="pick" for="video">انتخاب ویدیو</label><input id="video" type="file" accept="video/*,.mkv,.mov,.avi,.webm,.mp4"><div class="file" id="filename">هنوز فایلی انتخاب نشده</div></div>
 <label for="quality">کیفیت فایل صوتی</label><select id="quality"><option value="128k">128 kbps ـ حجم کمتر</option><option value="192k" selected>192 kbps ـ کیفیت متعادل</option><option value="320k">320 kbps ـ کیفیت بالاتر</option></select>
 <button class="pick" id="convert" style="width:100%;margin-top:18px" disabled>تبدیل به MP3</button><div class="status" id="status" aria-live="polite">ابتدا یک ویدیو انتخاب کن.</div><div class="bar" id="bar"><i id="progress"></i></div><a class="download" id="download">دانلود فایل MP3</a>
 <div class="privacy"><b>حریم خصوصی:</b> فایل ویدیویی به سایت، سرور یا تلگرام آپلود نمی‌شه؛ تبدیل داخل مرورگر و روی دستگاه خودت انجام می‌شه. برای ویدیوهای خیلی حجیم، حافظه و قدرت گوشی ممکنه محدودیت ایجاد کنه. بار اول فایل‌های فنی FFmpeg از اینترنت دریافت می‌شن.</div>
@@ -31,7 +31,7 @@ button:disabled{opacity:.55;cursor:wait}.foot{text-align:center;color:#72849c;fo
 <h1>ویدیو رو کم‌حجم کن</h1>
 <p>ویدیو رو از حافظه گوشی انتخاب کن و نسخه کم‌حجم‌تر MP4 رو مستقیم روی دستگاهت بگیر. هیچ ویدیویی به سرور آپلود نمی‌شه.</p>
 <div class="drop"><div style="font-size:30px">🗜️</div><strong>ویدیوی موردنظرت رو انتخاب کن</strong><span>پردازش روی گوشی یا کامپیوتر خودت انجام می‌شه.</span><br>
-<input class="file-picker" id="compressVideo" type="file" accept="video/*,.mkv,.mov,.avi,.webm,.mp4"><div class="file" id="compressFilename">هنوز فایلی انتخاب نشده</div></div>
+<label class="pick" for="compressVideo">انتخاب ویدیو</label><input id="compressVideo" type="file" accept="video/*,.mkv,.mov,.avi,.webm,.mp4"><div class="file" id="compressFilename">هنوز فایلی انتخاب نشده</div></div>
 <label for="compressQuality">میزان فشرده‌سازی</label>
 <select id="compressQuality"><option value="24">کیفیت بالاتر ـ کاهش حجم کمتر</option><option value="28" selected>متعادل ـ پیشنهاد FileMaster</option><option value="32">حجم کمتر ـ افت کیفیت بیشتر</option></select>
 <label for="compressSize">حداکثر وضوح تصویر</label>
@@ -40,29 +40,7 @@ button:disabled{opacity:.55;cursor:wait}.foot{text-align:center;color:#72849c;fo
 <div class="status" id="compressStatus" aria-live="polite">ابتدا یک ویدیو انتخاب کن.</div><div class="bar" id="compressBar"><i id="compressProgress"></i></div><a class="download" id="compressDownload">دانلود ویدیوی کم‌حجم‌شده</a>
 <div class="privacy"><b>نکته مهم:</b> پردازش ویدیو سنگین‌تر از استخراج صداست و ممکنه روی گوشی‌های ضعیف یا ویدیوهای طولانی زمان‌بر باشه یا حافظه زیادی مصرف کنه. هنگام پردازش صفحه رو نبند. موتور فنی FFmpeg فقط بار اول از اینترنت دریافت می‌شه؛ خود ویدیو هیچ‌وقت آپلود نمی‌شه.</div>
 </section>
-
-<section class="card" style="margin-top:18px">
-<h1>✨ افزایش وضوح و شفافیت ویدیو</h1>
-<p>کاهش نویز و شارپ‌سازی واقعی تصویر، بدون بزرگ‌کردن مصنوعی رزولوشن. ویدیو روی همین دستگاه پردازش می‌شه و جایی آپلود نمی‌شه.</p>
-<div class="drop"><div style="font-size:30px">🎞️</div><strong>ویدیویی که می‌خوای واضح‌تر بشه انتخاب کن</strong><span>فایل فقط در مرورگر خودت پردازش می‌شه.</span><br>
-<input class="file-picker" id="enhanceVideo" type="file" accept="video/*,.mkv,.mov,.avi,.webm,.mp4"><div class="file" id="enhanceFilename">هنوز فایلی انتخاب نشده</div></div>
-<label for="enhanceLevel">شدت بهبود تصویر</label>
-<select id="enhanceLevel">
-<option value="mild">ملایم ـ حفظ بافت طبیعی</option>
-<option value="medium" selected>متعادل ـ پیشنهاد FileMaster</option>
-<option value="strong">قوی ـ کاهش نویز و شارپ‌سازی بیشتر</option>
-</select>
-<label for="enhanceQuality">کیفیت و حجم خروجی</label>
-<select id="enhanceQuality">
-<option value="20" selected>کیفیت بالا ـ حجم متعادل</option>
-<option value="23">حجم کمتر ـ افت کیفیت احتمالی</option>
-<option value="18">کیفیت خیلی بالا ـ احتمال حجم بیشتر</option>
-</select>
-<button class="pick" id="enhanceBtn" style="width:100%;margin-top:18px" disabled>شروع افزایش وضوح</button>
-<div class="status" id="enhanceStatus" aria-live="polite">ابتدا یک ویدیو انتخاب کن.</div><div class="bar" id="enhanceBar"><i id="enhanceProgress"></i></div><a class="download" id="enhanceDownload">دانلود ویدیوی بهبودیافته</a>
-<div class="privacy"><b>شفاف‌سازی:</b> این ابزار با فیلترهای کاهش نویز و شارپ‌سازی، وضوح ظاهری تصویر را بهتر می‌کند؛ جزئیات واقعیِ ازدست‌رفته را مثل هوش مصنوعی بازسازی نمی‌کند و رزولوشن را بی‌دلیل بالا نمی‌برد. اگر ویدیوی اصلی تمیز باشد، ممکن است تفاوت کمی ببینی. حجم خروجی هم ممکن است کمتر یا بیشتر شود؛ نتیجه را با حجم فایل اصلی مقایسه می‌کنیم.</div>
-</section>
-\n<div class="foot">FileMaster · پردازش محلی در مرورگر</div></main>
+<div class="foot">FileMaster · پردازش محلی در مرورگر</div></main>
 <script src="./vendor/ffmpeg/ffmpeg.js"></script>
 <script>
 const $=id=>document.getElementById(id),input=$('video'),convert=$('convert'),status=$('status'),bar=$('bar'),progress=$('progress'),download=$('download');
@@ -172,50 +150,4 @@ compressButton.addEventListener('click',async()=>{
   activeProgress=progress;
  }
 });
-
-const enhanceInput=$('enhanceVideo'),enhanceBtn=$('enhanceBtn'),enhanceStatus=$('enhanceStatus'),enhanceBar=$('enhanceBar'),enhanceProgress=$('enhanceProgress'),enhanceDownload=$('enhanceDownload');
-let selectedEnhance=null,enhancing=false;
-enhanceInput.addEventListener('change',()=>{
- selectedEnhance=enhanceInput.files?.[0]||null;
- $('enhanceFilename').textContent=selectedEnhance?selectedEnhance.name+' · '+(selectedEnhance.size/1048576).toFixed(1)+' MB':'هنوز فایلی انتخاب نشده';
- enhanceBtn.disabled=!selectedEnhance||enhancing;
- enhanceDownload.style.display='none';
- enhanceStatus.textContent=selectedEnhance?'آماده بهبود وضوح.':'ابتدا یک ویدیو انتخاب کن.';
- if(selectedEnhance&&selectedEnhance.size>180*1048576)enhanceStatus.textContent+=' هشدار: فایل بزرگه و ممکنه حافظه زیادی مصرف کنه.';
-});
-enhanceBtn.addEventListener('click',async()=>{
- if(!selectedEnhance||enhancing||busy||compressing)return;
- enhancing=true;enhanceBtn.disabled=true;enhanceDownload.style.display='none';enhanceBar.style.display='block';enhanceProgress.style.width='0%';activeProgress=enhanceProgress;
- let inName=null,outName='enhanced.mp4';
- try{
-  await ensureCompressionEngine();
-  enhanceStatus.textContent='در حال آماده‌سازی ویدیو...';
-  const ext=(selectedEnhance.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'')||'mp4';
-  inName='enhance_input.'+ext;
-  await ffmpeg.writeFile(inName,new Uint8Array(await selectedEnhance.arrayBuffer()));
-  const level=$('enhanceLevel').value,crf=$('enhanceQuality').value;
-  const filters={
-   mild:'hqdn3d=1.0:1.0:4:4,unsharp=5:5:0.45:3:3:0.2',
-   medium:'hqdn3d=1.5:1.5:6:6,unsharp=5:5:0.7:3:3:0.3',
-   strong:'hqdn3d=2.2:2.2:8:8,unsharp=7:7:0.9:5:5:0.4'
-  };
-  const args=['-i',inName,'-map','0:v:0','-map','0:a?','-vf',filters[level],'-c:v','libx264','-preset','veryfast','-crf',crf,'-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','-y',outName];
-  enhanceStatus.textContent='در حال کاهش نویز و شارپ‌سازی تصویر؛ صفحه رو نبند...';
-  const exitCode=await ffmpeg.exec(args);
-  if(exitCode!==0)throw new Error('پردازش ویدیو با خطا متوقف شد (کد '+exitCode+').');
-  const data=await ffmpeg.readFile(outName);
-  const blob=new Blob([data],{type:'video/mp4'}),url=URL.createObjectURL(blob);
-  enhanceDownload.href=url;enhanceDownload.download=safeName(selectedEnhance.name)+'_enhanced.mp4';enhanceDownload.style.display='block';
-  const before=selectedEnhance.size,after=data.length,diff=Math.round((after/before-1)*100);
-  enhanceProgress.style.width='100%';
-  enhanceStatus.textContent='بهبود تصویر انجام شد. حجم اصلی: '+(before/1048576).toFixed(1)+' MB؛ خروجی: '+(after/1048576).toFixed(1)+' MB. '+(after>before?'حجم خروجی '+diff+'٪ بیشتر شده؛ اگر مناسب نیست کیفیت خروجی را روی 23 بگذار.':'حجم خروجی '+Math.abs(diff)+'٪ کمتر شده.');
- }catch(err){
-  console.error(err);
-  enhanceStatus.textContent='افزایش وضوح ناموفق بود: '+(err?.message||String(err)||'خطای ناشناخته')+'. فضای خالی دستگاه و پشتیبانی مرورگر را بررسی کن.';
- }finally{
-  if(inName){try{await ffmpeg.deleteFile(inName);}catch{}}
-  try{await ffmpeg.deleteFile(outName);}catch{}
-  enhancing=false;enhanceBtn.disabled=!selectedEnhance;activeProgress=progress;
- }
-});
-\n</script></body></html>
+</script></body></html>

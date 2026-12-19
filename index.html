@@ -41,6 +41,24 @@ button:disabled{opacity:.55;cursor:wait}.foot{text-align:center;color:#72849c;fo
 <div class="privacy"><b>نکته مهم:</b> پردازش ویدیو سنگین‌تر از استخراج صداست و ممکنه روی گوشی‌های ضعیف یا ویدیوهای طولانی زمان‌بر باشه یا حافظه زیادی مصرف کنه. هنگام پردازش صفحه رو نبند. موتور فنی FFmpeg فقط بار اول از اینترنت دریافت می‌شه؛ خود ویدیو هیچ‌وقت آپلود نمی‌شه.</div>
 </section>
 
+
+<section class="card" style="margin-top:18px">
+<h1>ویدیو رو به زیرنویس تبدیل کن</h1>
+<p>صدای ویدیو با Whisper داخل مرورگر خودت تشخیص داده می‌شه و فایل زیرنویس SRT می‌گیری؛ نیازی به آپلود ویدیو نیست.</p>
+<div class="drop"><div style="font-size:30px">📝</div><strong>ویدیوت رو برای زیرنویس انتخاب کن</strong><span>فایل فقط روی گوشی یا کامپیوتر خودت پردازش می‌شه.</span><br>
+<label class="pick" for="subtitleVideo">انتخاب ویدیو</label><input id="subtitleVideo" type="file" accept="video/*,.mkv,.mov,.avi,.webm,.mp4"><div class="file" id="subtitleFilename">هنوز فایلی انتخاب نشده</div></div>
+<label for="subtitleLanguage">زبان گفتار داخل ویدیو</label>
+<select id="subtitleLanguage">
+<option value="auto" selected>تشخیص خودکار زبان</option>
+<option value="persian">فارسی</option><option value="english">انگلیسی</option><option value="arabic">عربی</option><option value="german">آلمانی</option><option value="turkish">ترکی</option><option value="spanish">اسپانیایی</option><option value="french">فرانسوی</option><option value="japanese">ژاپنی</option><option value="korean">کره‌ای</option><option value="russian">روسی</option>
+</select>
+<button class="pick" id="subtitleBtn" style="width:100%;margin-top:18px" disabled>ساخت زیرنویس SRT</button>
+<div class="status" id="subtitleStatus" aria-live="polite">ابتدا یک ویدیو انتخاب کن.</div><div class="bar" id="subtitleBar"><i id="subtitleProgress"></i></div>
+<textarea id="subtitlePreview" rows="7" readonly style="display:none;width:100%;margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0d1726;color:var(--text);font:12px/1.8 monospace;direction:ltr;text-align:left"></textarea>
+<a class="download" id="subtitleDownload">دانلود زیرنویس SRT</a>
+<div class="privacy"><b>حریم خصوصی:</b> ویدیو و صدای استخراج‌شده به سایت یا سرور ارسال نمی‌شن؛ پردازش روی دستگاه خودت انجام می‌شه. بار اول کتابخانه و مدل تشخیص گفتار (حدود ۴۰ مگابایت برای مدل کم‌حجم) از اینترنت دریافت می‌شن و مرورگر می‌تونه اون‌ها رو برای دفعات بعد نگه داره. این نسخه زیرنویس رو به زبان اصلی گفتار می‌سازه؛ ترجمه خودکار به فارسی هنوز در ابزار محلی فعال نیست. روی گوشی‌های ضعیف و ویدیوهای طولانی ممکنه پردازش کند یا با کمبود حافظه متوقف بشه.</div>
+</section>
+
 <div class="foot">FileMaster · پردازش محلی در مرورگر</div></main>
 <script src="./vendor/ffmpeg/ffmpeg.js"></script>
 <script>
@@ -149,6 +167,208 @@ compressButton.addEventListener('click',async()=>{
   try{await ffmpeg.deleteFile(outName);}catch{}
   compressing=false;compressButton.disabled=!selectedVideo;
   activeProgress=progress;
+ }
+});
+
+
+// Local, on-device speech-to-subtitle workflow.
+const subtitleInput = $('subtitleVideo');
+const subtitleButton = $('subtitleBtn');
+const subtitleStatus = $('subtitleStatus');
+const subtitleBar = $('subtitleBar');
+const subtitleProgress = $('subtitleProgress');
+const subtitlePreview = $('subtitlePreview');
+const subtitleDownload = $('subtitleDownload');
+let selectedSubtitleVideo = null;
+let subtitleBusy = false;
+let subtitleTranscriber = null;
+let subtitleDownloadUrl = null;
+let subtitleAudioUrl = null;
+
+subtitleInput.addEventListener('change', () => {
+ selectedSubtitleVideo = subtitleInput.files && subtitleInput.files[0] ? subtitleInput.files[0] : null;
+ $('subtitleFilename').textContent = selectedSubtitleVideo
+  ? selectedSubtitleVideo.name + ' · ' + (selectedSubtitleVideo.size / 1048576).toFixed(1) + ' MB'
+  : 'هنوز فایلی انتخاب نشده';
+ subtitleButton.disabled = !selectedSubtitleVideo || subtitleBusy;
+ subtitlePreview.style.display = 'none';
+ subtitleDownload.style.display = 'none';
+ subtitleStatus.textContent = selectedSubtitleVideo ? 'آماده ساخت زیرنویس.' : 'ابتدا یک ویدیو انتخاب کن.';
+ if (subtitleDownloadUrl) { URL.revokeObjectURL(subtitleDownloadUrl); subtitleDownloadUrl = null; }
+});
+
+async function ensureSubtitleFFmpeg() {
+ if (ffmpeg && ffmpeg.loaded) return;
+ if (!window.FFmpegWASM || !window.FFmpegWASM.FFmpeg) {
+  throw new Error('کتابخانه FFmpeg بارگذاری نشد؛ صفحه را با اینترنت پایدار دوباره باز کن.');
+ }
+ ffmpeg = new FFmpegWASM.FFmpeg();
+ ffmpeg.on('log', ({message}) => console.log('[FFmpeg subtitle]', message));
+ ffmpeg.on('progress', ({progress: p}) => {
+  if (Number.isFinite(p)) activeProgress.style.width = Math.max(0, Math.min(95, Math.round(p * 100))) + '%';
+ });
+ const coreBase = new URL('./vendor/ffmpeg/core', location.href).href;
+ const classWorkerURL = new URL('./vendor/ffmpeg/814.ffmpeg.js', location.href).href;
+ subtitleStatus.textContent = 'در حال دریافت موتور استخراج صدا (بار اول حدود ۳۲ مگابایت)...';
+ const coreURL = await toBlobURL(coreBase + '/ffmpeg-core.js', 'text/javascript', 'هسته FFmpeg', subtitleStatus, subtitleProgress);
+ const wasmURL = await toBlobURL(coreBase + '/ffmpeg-core.wasm', 'application/wasm', 'فایل WebAssembly', subtitleStatus, subtitleProgress);
+ await ffmpeg.load({classWorkerURL, coreURL, wasmURL});
+}
+
+async function ensureSubtitleModel() {
+ if (subtitleTranscriber) return subtitleTranscriber;
+ subtitleStatus.textContent = 'در حال آماده‌سازی مدل تشخیص گفتار محلی...';
+ const transformers = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1');
+ const createPipeline = transformers.pipeline;
+ if (typeof createPipeline !== 'function') throw new Error('کتابخانه تشخیص گفتار به‌درستی بارگذاری نشد.');
+ const reportModelProgress = (info) => {
+  if (!info || !info.status) return;
+  if (info.status === 'progress' && Number.isFinite(info.progress)) {
+   subtitleStatus.textContent = 'در حال دریافت مدل تشخیص گفتار: ' + Math.round(info.progress) + '٪';
+   subtitleProgress.style.width = Math.max(0, Math.min(90, Math.round(info.progress))) + '%';
+  } else if (info.status === 'done') {
+   subtitleStatus.textContent = 'بخشی از مدل آماده شد: ' + (info.file || '');
+  }
+ };
+ const modelId = 'onnx-community/whisper-tiny';
+ if (navigator.gpu) {
+  try {
+   subtitleStatus.textContent = 'در حال راه‌اندازی مدل با شتاب‌دهی گرافیکی...';
+   subtitleTranscriber = await createPipeline('automatic-speech-recognition', modelId, {
+    device: 'webgpu',
+    dtype: 'fp16',
+    progress_callback: reportModelProgress
+   });
+   return subtitleTranscriber;
+  } catch (gpuError) {
+   console.warn('WebGPU unavailable for local Whisper; falling back to WASM.', gpuError);
+   subtitleStatus.textContent = 'شتاب‌دهی گرافیکی در دسترس نبود؛ نسخه کم‌حجم مخصوص پردازنده در حال بارگذاری است...';
+  }
+ }
+ subtitleTranscriber = await createPipeline('automatic-speech-recognition', modelId, {
+  dtype: 'q8',
+  progress_callback: reportModelProgress
+ });
+ return subtitleTranscriber;
+}
+
+function readWavDuration(bytes) {
+ const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+ if (bytes.byteLength < 44 || view.getUint32(0, false) !== 0x52494646) return null;
+ let pos = 12, byteRate = 0, dataSize = 0;
+ while (pos + 8 <= bytes.byteLength) {
+  const id = String.fromCharCode(bytes[pos], bytes[pos + 1], bytes[pos + 2], bytes[pos + 3]);
+  const size = view.getUint32(pos + 4, true);
+  if (id === 'fmt ' && size >= 16) byteRate = view.getUint32(pos + 16, true);
+  if (id === 'data') { dataSize = size; break; }
+  pos += 8 + size + (size % 2);
+ }
+ return byteRate > 0 && dataSize > 0 ? dataSize / byteRate : null;
+}
+
+function srtTimestamp(seconds) {
+ const ms = Math.max(0, Math.round(seconds * 1000));
+ const hours = Math.floor(ms / 3600000);
+ const minutes = Math.floor((ms % 3600000) / 60000);
+ const secs = Math.floor((ms % 60000) / 1000);
+ const millis = ms % 1000;
+ return String(hours).padStart(2, '0') + ':' + String(minutes).padStart(2, '0') + ':' +
+  String(secs).padStart(2, '0') + ',' + String(millis).padStart(3, '0');
+}
+
+function makeSrt(result, duration) {
+ const chunks = Array.isArray(result && result.chunks) ? result.chunks : [];
+ const cues = [];
+ for (const chunk of chunks) {
+  const text = String(chunk && chunk.text || '').replace(/\s+/g, ' ').trim();
+  const stamp = chunk && chunk.timestamp;
+  if (!text || !Array.isArray(stamp) || !Number.isFinite(stamp[0])) continue;
+  const start = Math.max(0, stamp[0]);
+  const end = Number.isFinite(stamp[1]) ? Math.max(start + 0.25, stamp[1]) : Math.max(start + 1, duration);
+  cues.push({start, end, text});
+ }
+ if (!cues.length) {
+  const text = String(result && result.text || '').trim();
+  if (!text) throw new Error('گفتار قابل تشخیصی در ویدیو پیدا نشد.');
+  cues.push({start: 0, end: Math.max(1, duration), text});
+ }
+ return cues.map((cue, index) =>
+  (index + 1) + '\n' + srtTimestamp(cue.start) + ' --> ' + srtTimestamp(cue.end) + '\n' + cue.text
+ ).join('\n\n') + '\n';
+}
+
+subtitleButton.addEventListener('click', async () => {
+ if (!selectedSubtitleVideo || subtitleBusy || busy || compressing) return;
+ if (selectedSubtitleVideo.size > 150 * 1024 * 1024) {
+  subtitleStatus.textContent = 'حجم فایل بیشتر از ۱۵۰ مگابایت است؛ برای جلوگیری از کمبود حافظه، فایل کوچک‌تری انتخاب کن.';
+  return;
+ }
+ subtitleBusy = true;
+ subtitleButton.disabled = true;
+ subtitleInput.disabled = true;
+ convert.disabled = true;
+ compressButton.disabled = true;
+ subtitleDownload.style.display = 'none';
+ subtitlePreview.style.display = 'none';
+ subtitleBar.style.display = 'block';
+ subtitleProgress.style.width = '0%';
+ activeProgress = subtitleProgress;
+ let inputName = null;
+ const outputName = 'filemaster_subtitle_audio.wav';
+ try {
+  await ensureSubtitleFFmpeg();
+  subtitleStatus.textContent = 'در حال آماده‌سازی ویدیو و استخراج صدای آن روی دستگاه...';
+  const ext = (selectedSubtitleVideo.name.split('.').pop() || 'mp4').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp4';
+  inputName = 'filemaster_subtitle_input.' + ext;
+  await ffmpeg.writeFile(inputName, new Uint8Array(await selectedSubtitleVideo.arrayBuffer()));
+  const exitCode = await ffmpeg.exec([
+   '-i', inputName, '-map', '0:a:0', '-vn', '-ac', '1', '-ar', '16000',
+   '-c:a', 'pcm_s16le', '-y', outputName
+  ]);
+  if (exitCode !== 0) throw new Error('صدا از ویدیو استخراج نشد؛ شاید فایل صدا نداشته باشد یا قالب آن پشتیبانی نشود.');
+  const wavBytes = await ffmpeg.readFile(outputName);
+  const duration = readWavDuration(wavBytes);
+  if (!duration) throw new Error('مدت صدای ویدیو قابل تشخیص نیست.');
+  if (duration > 15 * 60) throw new Error('مدت ویدیو بیشتر از ۱۵ دقیقه است؛ برای این روش محلی، ویدیوی کوتاه‌تری انتخاب کن.');
+  subtitleProgress.style.width = '8%';
+  subtitleStatus.textContent = 'صدای ویدیو استخراج شد (' + Math.round(duration / 60) + ' دقیقه). در حال آماده‌سازی مدل...';
+  const recognizer = await ensureSubtitleModel();
+  subtitleAudioUrl = URL.createObjectURL(new Blob([wavBytes], {type: 'audio/wav'}));
+  const language = $('subtitleLanguage').value;
+  subtitleProgress.style.width = '12%';
+  subtitleStatus.textContent = 'در حال تشخیص گفتار و ساخت زمان‌بندی زیرنویس؛ صفحه را باز نگه دار...';
+  const options = {
+   return_timestamps: true,
+   chunk_length_s: 30,
+   stride_length_s: 5,
+   task: 'transcribe'
+  };
+  if (language !== 'auto') options.language = language;
+  const result = await recognizer(subtitleAudioUrl, options);
+  const srt = makeSrt(result, duration);
+  const blob = new Blob(['\uFEFF', srt], {type: 'text/plain;charset=utf-8'});
+  subtitleDownloadUrl = URL.createObjectURL(blob);
+  subtitleDownload.href = subtitleDownloadUrl;
+  subtitleDownload.download = safeName(selectedSubtitleVideo.name) + '.srt';
+  subtitleDownload.style.display = 'block';
+  subtitlePreview.value = srt;
+  subtitlePreview.style.display = 'block';
+  subtitleProgress.style.width = '100%';
+  subtitleStatus.textContent = 'زیرنویس آماده شد. فایل ویدیو در تمام مراحل روی همین دستگاه پردازش شد.';
+ } catch (err) {
+  console.error(err);
+  subtitleStatus.textContent = 'ساخت زیرنویس ناموفق بود: ' + (err && err.message ? err.message : String(err)) +
+   ' اگر گوشی کمبود حافظه داشت، ویدیوی کوتاه‌تر یا کم‌حجم‌تر را امتحان کن.';
+ } finally {
+  if (subtitleAudioUrl) { URL.revokeObjectURL(subtitleAudioUrl); subtitleAudioUrl = null; }
+  if (inputName) { try { await ffmpeg.deleteFile(inputName); } catch (e) {} }
+  try { if (ffmpeg && ffmpeg.loaded) await ffmpeg.deleteFile(outputName); } catch (e) {}
+  subtitleBusy = false;
+  subtitleInput.disabled = false;
+  subtitleButton.disabled = !selectedSubtitleVideo;
+  convert.disabled = !selected;
+  compressButton.disabled = !selectedVideo;
+  activeProgress = progress;
  }
 });
 

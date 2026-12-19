@@ -52,11 +52,21 @@ button:disabled{opacity:.55;cursor:wait}.foot{text-align:center;color:#72849c;fo
 <option value="auto" selected>تشخیص خودکار زبان</option>
 <option value="persian">فارسی</option><option value="english">انگلیسی</option><option value="arabic">عربی</option><option value="german">آلمانی</option><option value="turkish">ترکی</option><option value="spanish">اسپانیایی</option><option value="french">فرانسوی</option><option value="japanese">ژاپنی</option><option value="korean">کره‌ای</option><option value="russian">روسی</option>
 </select>
+<label for="subtitleOutput">زبان زیرنویس خروجی</label>
+<select id="subtitleOutput">
+<option value="original" selected>زبان اصلی گفتار</option>
+<option value="translated">ترجمه به زبان دیگر</option>
+</select>
+<label for="translationLanguage">زبان مقصد ترجمه</label>
+<select id="translationLanguage" disabled>
+<option value="fa" selected>فارسی</option><option value="ru">روسی</option><option value="en">انگلیسی</option><option value="de">آلمانی</option><option value="ar">عربی</option><option value="tr">ترکی</option><option value="es">اسپانیایی</option><option value="fr">فرانسوی</option><option value="it">ایتالیایی</option><option value="pt">پرتغالی</option><option value="nl">هلندی</option><option value="uk">اوکراینی</option><option value="zh-CN">چینی</option><option value="ja">ژاپنی</option><option value="ko">کره‌ای</option>
+</select>
+<div class="privacy" style="border:0;padding:0;margin-top:8px">برای ترجمه، فقط متن تشخیص‌داده‌شده به سرویس ترجمه آنلاین فرستاده می‌شه؛ فایل ویدیو و صدای اون از دستگاه خارج نمی‌شن.</div>
 <button class="pick" id="subtitleBtn" style="width:100%;margin-top:18px" disabled>ساخت زیرنویس SRT</button>
 <div class="status" id="subtitleStatus" aria-live="polite">ابتدا یک ویدیو انتخاب کن.</div><div class="bar" id="subtitleBar"><i id="subtitleProgress"></i></div>
 <textarea id="subtitlePreview" rows="7" readonly style="display:none;width:100%;margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0d1726;color:var(--text);font:12px/1.8 monospace;direction:ltr;text-align:left"></textarea>
 <a class="download" id="subtitleDownload">دانلود زیرنویس SRT</a>
-<div class="privacy"><b>حریم خصوصی:</b> ویدیو و صدای استخراج‌شده به سایت یا سرور ارسال نمی‌شن؛ پردازش روی دستگاه خودت انجام می‌شه. بار اول کتابخانه و مدل تشخیص گفتار (حدود ۴۰ مگابایت برای مدل کم‌حجم) از اینترنت دریافت می‌شن و مرورگر می‌تونه اون‌ها رو برای دفعات بعد نگه داره. این نسخه زیرنویس رو به زبان اصلی گفتار می‌سازه؛ ترجمه خودکار به فارسی هنوز در ابزار محلی فعال نیست. روی گوشی‌های ضعیف و ویدیوهای طولانی ممکنه پردازش کند یا با کمبود حافظه متوقف بشه.</div>
+<div class="privacy"><b>حریم خصوصی:</b> ویدیو و صدای استخراج‌شده به سایت یا سرور ارسال نمی‌شن؛ پردازش روی دستگاه خودت انجام می‌شه. بار اول کتابخانه و مدل تشخیص گفتار (حدود ۴۰ مگابایت برای مدل کم‌حجم) از اینترنت دریافت می‌شن و مرورگر می‌تونه اون‌ها رو برای دفعات بعد نگه داره. در حالت ترجمه، فقط متن زیرنویس برای ترجمه آنلاین ارسال می‌شه. فایل ویدیو و صدای اون همچنان روی دستگاه خودت می‌مونن. سرویس ترجمه ممکنه گاهی محدودیت یا قطعی موقت داشته باشه. روی گوشی‌های ضعیف و ویدیوهای طولانی ممکنه پردازش کند یا با کمبود حافظه متوقف بشه.</div>
 </section>
 
 <div class="foot">FileMaster · پردازش محلی در مرورگر</div></main>
@@ -185,6 +195,10 @@ let subtitleTranscriber = null;
 let subtitleDownloadUrl = null;
 let subtitleAudioUrl = null;
 
+$('subtitleOutput').addEventListener('change', () => {
+ $('translationLanguage').disabled = $('subtitleOutput').value !== 'translated';
+});
+
 subtitleInput.addEventListener('change', () => {
  selectedSubtitleVideo = subtitleInput.files && subtitleInput.files[0] ? subtitleInput.files[0] : null;
  $('subtitleFilename').textContent = selectedSubtitleVideo
@@ -297,11 +311,11 @@ function srtTimestamp(seconds) {
   String(secs).padStart(2, '0') + ',' + String(millis).padStart(3, '0');
 }
 
-function makeSrt(result, duration) {
+function extractTimedCues(result, duration) {
  const chunks = Array.isArray(result && result.chunks) ? result.chunks : [];
  const cues = [];
  for (const chunk of chunks) {
-  const text = String(chunk && chunk.text || '').replace(/\s+/g, ' ').trim();
+  const text = String(chunk && chunk.text || '').replace(/\\s+/g, ' ').trim();
   const stamp = chunk && chunk.timestamp;
   if (!text || !Array.isArray(stamp) || !Number.isFinite(stamp[0])) continue;
   const start = Math.max(0, stamp[0]);
@@ -313,9 +327,103 @@ function makeSrt(result, duration) {
   if (!text) throw new Error('گفتار قابل تشخیصی در ویدیو پیدا نشد.');
   cues.push({start: 0, end: Math.max(1, duration), text});
  }
+ return cues;
+}
+
+function renderSrt(cues) {
  return cues.map((cue, index) =>
-  (index + 1) + '\n' + srtTimestamp(cue.start) + ' --> ' + srtTimestamp(cue.end) + '\n' + cue.text
- ).join('\n\n') + '\n';
+  (index + 1) + '\\n' + srtTimestamp(cue.start) + ' --> ' + srtTimestamp(cue.end) + '\\n' + cue.text
+ ).join('\\n\\n') + '\\n';
+}
+
+function googleTranslateRequest(text, sourceLanguage, targetLanguage) {
+ const params = new URLSearchParams({
+  client: 'gtx',
+  sl: sourceLanguage,
+  tl: targetLanguage,
+  dt: 't',
+  q: text
+ });
+ return fetch('https://translate.googleapis.com/translate_a/single?' + params.toString(), {
+  method: 'GET',
+  cache: 'no-store'
+ }).then(async response => {
+  if (!response.ok) throw new Error('سرویس ترجمه پاسخ HTTP ' + response.status + ' داد.');
+  const data = await response.json();
+  const translated = Array.isArray(data && data[0])
+   ? data[0].map(part => Array.isArray(part) ? String(part[0] || '') : '').join('')
+   : '';
+  if (!translated.trim()) throw new Error('سرویس ترجمه متن قابل استفاده‌ای برنگرداند.');
+  return translated;
+ });
+}
+
+async function translateSubtitleCues(cues, targetLanguage, sourceLanguage) {
+ const groups = [];
+ let group = [], groupLength = 0;
+ cues.forEach((cue, index) => {
+  const extra = cue.text.length + 24;
+  if (group.length && (group.length >= 7 || groupLength + extra > 1800)) {
+   groups.push(group);
+   group = [];
+   groupLength = 0;
+  }
+  group.push({cue, index});
+  groupLength += extra;
+ });
+ if (group.length) groups.push(group);
+
+ const translated = new Array(cues.length);
+ let finished = 0, nextGroup = 0;
+ const setTranslationProgress = () => {
+  const pct = Math.min(92, 15 + Math.round((finished / cues.length) * 72));
+  subtitleProgress.style.width = pct + '%';
+  subtitleStatus.textContent = 'در حال ترجمه زیرنویس: ' + finished + ' از ' + cues.length + ' بخش...';
+ };
+
+ async function translateGroup(items) {
+  const marked = items.map(item =>
+   'ZZQXFM' + String(item.index).padStart(5, '0') + 'QXZ ' + item.cue.text
+  ).join('\\n');
+  try {
+   const translatedBlock = await googleTranslateRequest(marked, sourceLanguage, targetLanguage);
+   const markerPattern = /ZZQXFM(\\d{5})QXZ/gi;
+   const matches = [...translatedBlock.matchAll(markerPattern)];
+   const parsed = new Map();
+   for (let i = 0; i < matches.length; i++) {
+    const current = matches[i];
+    const next = matches[i + 1];
+    let segment = translatedBlock.slice(current.index + current[0].length, next ? next.index : translatedBlock.length);
+    segment = segment.replace(/^\\s*[:：-]?\\s*/, '').trim();
+    parsed.set(Number(current[1]), segment);
+   }
+   if (items.every(item => parsed.has(item.index) && parsed.get(item.index))) {
+    for (const item of items) translated[item.index] = parsed.get(item.index);
+    finished += items.length;
+    setTranslationProgress();
+    return;
+   }
+  } catch (error) {
+   console.warn('Batched subtitle translation failed; retrying segments individually.', error);
+  }
+  // Some translators rewrite separator tokens. Retry that small batch one cue at a time.
+  for (const item of items) {
+   const text = await googleTranslateRequest(item.cue.text, sourceLanguage, targetLanguage);
+   translated[item.index] = text.trim();
+   finished++;
+   setTranslationProgress();
+  }
+ }
+
+ const workers = Array.from({length: Math.min(3, groups.length)}, async () => {
+  while (nextGroup < groups.length) {
+   const current = nextGroup++;
+   await translateGroup(groups[current]);
+  }
+ });
+ await Promise.all(workers);
+ if (translated.some(text => !text)) throw new Error('ترجمه بعضی از جمله‌ها کامل نشد؛ دوباره امتحان کن.');
+ return translated;
 }
 
 subtitleButton.addEventListener('click', async () => {
@@ -366,7 +474,24 @@ subtitleButton.addEventListener('click', async () => {
   };
   if (language !== 'auto') options.language = language;
   const result = await recognizer(subtitleAudioUrl, options);
-  const srt = makeSrt(result, duration);
+  const timedCues = extractTimedCues(result, duration);
+  let translatedTexts = null;
+  if ($('subtitleOutput').value === 'translated') {
+   const targetLanguage = $('translationLanguage').value;
+   const sourceLanguage = ({
+    persian: 'fa', english: 'en', arabic: 'ar', german: 'de', turkish: 'tr',
+    spanish: 'es', french: 'fr', japanese: 'ja', korean: 'ko', russian: 'ru'
+   })[$('subtitleLanguage').value] || 'auto';
+   subtitleStatus.textContent = 'گفتار تشخیص داده شد؛ در حال ترجمه متن به زبان انتخاب‌شده...';
+   subtitleProgress.style.width = '15%';
+   translatedTexts = await translateSubtitleCues(timedCues, targetLanguage, sourceLanguage);
+  }
+  const outputCues = timedCues.map((cue, index) => ({
+   start: cue.start,
+   end: cue.end,
+   text: translatedTexts ? translatedTexts[index] : cue.text
+  }));
+  const srt = renderSrt(outputCues);
   const blob = new Blob(['\uFEFF', srt], {type: 'text/plain;charset=utf-8'});
   subtitleDownloadUrl = URL.createObjectURL(blob);
   subtitleDownload.href = subtitleDownloadUrl;

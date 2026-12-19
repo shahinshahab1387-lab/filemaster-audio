@@ -315,7 +315,7 @@ function extractTimedCues(result, duration) {
  const chunks = Array.isArray(result && result.chunks) ? result.chunks : [];
  const cues = [];
  for (const chunk of chunks) {
-  const text = String(chunk && chunk.text || '').replace(/\\s+/g, ' ').trim();
+  const text = String(chunk && chunk.text || '').replace(/\s+/g, ' ').trim();
   const stamp = chunk && chunk.timestamp;
   if (!text || !Array.isArray(stamp) || !Number.isFinite(stamp[0])) continue;
   const start = Math.max(0, stamp[0]);
@@ -332,8 +332,8 @@ function extractTimedCues(result, duration) {
 
 function renderSrt(cues) {
  return cues.map((cue, index) =>
-  (index + 1) + '\\n' + srtTimestamp(cue.start) + ' --> ' + srtTimestamp(cue.end) + '\\n' + cue.text
- ).join('\\n\\n') + '\\n';
+  (index + 1) + '\n' + srtTimestamp(cue.start) + ' --> ' + srtTimestamp(cue.end) + '\n' + cue.text
+ ).join('\n\n') + '\n';
 }
 
 function googleTranslateRequest(text, sourceLanguage, targetLanguage) {
@@ -384,17 +384,17 @@ async function translateSubtitleCues(cues, targetLanguage, sourceLanguage) {
  async function translateGroup(items) {
   const marked = items.map(item =>
    'ZZQXFM' + String(item.index).padStart(5, '0') + 'QXZ ' + item.cue.text
-  ).join('\\n');
+  ).join('\n');
   try {
    const translatedBlock = await googleTranslateRequest(marked, sourceLanguage, targetLanguage);
-   const markerPattern = /ZZQXFM(\\d{5})QXZ/gi;
+   const markerPattern = /ZZQXFM(\d{5})QXZ/gi;
    const matches = [...translatedBlock.matchAll(markerPattern)];
    const parsed = new Map();
    for (let i = 0; i < matches.length; i++) {
     const current = matches[i];
     const next = matches[i + 1];
     let segment = translatedBlock.slice(current.index + current[0].length, next ? next.index : translatedBlock.length);
-    segment = segment.replace(/^\\s*[:：-]?\\s*/, '').trim();
+    segment = segment.replace(/^\s*[:：-]?\s*/, '').trim();
     parsed.set(Number(current[1]), segment);
    }
    if (items.every(item => parsed.has(item.index) && parsed.get(item.index))) {

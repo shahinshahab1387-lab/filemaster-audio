@@ -218,7 +218,28 @@ async function ensureSubtitleFFmpeg() {
 async function ensureSubtitleModel() {
  if (subtitleTranscriber) return subtitleTranscriber;
  subtitleStatus.textContent = 'در حال آماده‌سازی مدل تشخیص گفتار محلی...';
- const transformers = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1');
+ let transformers = null;
+ const importErrors = [];
+ const moduleSources = [
+  'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/+esm',
+  'https://esm.sh/@huggingface/transformers@3.8.1?bundle',
+  'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1'
+ ];
+ for (const moduleUrl of moduleSources) {
+  try {
+   subtitleStatus.textContent = 'در حال اتصال به موتور تشخیص گفتار (' + (moduleSources.indexOf(moduleUrl) + 1) + '/' + moduleSources.length + ')...';
+   transformers = await import(moduleUrl);
+   if (transformers && typeof transformers.pipeline === 'function') break;
+   throw new Error('ماژول بارگذاری شد اما تابع pipeline داخل آن نبود.');
+  } catch (importError) {
+   console.warn('Transformers.js import failed:', moduleUrl, importError);
+   importErrors.push(moduleUrl + ': ' + (importError && importError.message ? importError.message : String(importError)));
+   transformers = null;
+  }
+ }
+ if (!transformers) {
+  throw new Error('دریافت موتور تشخیص گفتار از CDNها ناموفق بود. اتصال اینترنت یا دسترسی به CDN را بررسی کن و دوباره امتحان کن. جزئیات: ' + importErrors.join(' | '));
+ }
  const createPipeline = transformers.pipeline;
  if (typeof createPipeline !== 'function') throw new Error('کتابخانه تشخیص گفتار به‌درستی بارگذاری نشد.');
  const reportModelProgress = (info) => {
